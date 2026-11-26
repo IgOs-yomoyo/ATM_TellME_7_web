@@ -29,17 +29,38 @@ function openTrainingMenu() {
 
     //     return;
     // }
-    if (typeof isTestingMode !== 'undefined' && isTestingModeActive) {
-        console.log('openTrainingMenu: тест активен, прерываем');
+    // if (typeof isTestingMode !== 'undefined' && isTestingModeActive) {
+    //     console.log('openTrainingMenu: тест активен, прерываем');
 
-        // 👇 Всегда показываем результаты (если тест был активен)
-        if (typeof finishTest === 'function') {
+    //     // 👇 Всегда показываем результаты (если тест был активен)
+    //     if (typeof finishTest === 'function') {
+    //         finishTest();
+    //     } else {
+    //         isTestingModeActive = false;
+    //         currentTestScenario = null;
+    //         currentTestStepIndex = 0;
+    //     }
+
+    //     // Скрываем экраны и показываем меню
+    //     document.querySelectorAll('.atm-screen').forEach(s => s.style.display = 'none');
+    //     const trainerMenu = document.getElementById('trainerMenuScreen');
+    //     if (trainerMenu) trainerMenu.style.display = 'block';
+    //     return;
+    // }
+
+    if (typeof isTestingModeActive !== 'undefined' && isTestingModeActive) {
+        // 👇 Если тест завершён (шаг 33) — показываем результаты
+        if (currentTestScenario && currentTestStepIndex >= currentTestScenario.steps.length) {
+            console.log('openTrainingMenu: тест завершён, показываем результаты');
             finishTest();
-        } else {
-            isTestingModeActive = false;
-            currentTestScenario = null;
-            currentTestStepIndex = 0;
+            return; // НЕ показываем меню — его покажет кнопка в модалке
         }
+
+        // 👇 Если тест НЕ завершён — просто прерываем
+        console.log('openTrainingMenu: тест прерван');
+        isTestingModeActive = false;
+        currentTestScenario = null;
+        currentTestStepIndex = 0;
 
         // Скрываем экраны и показываем меню
         document.querySelectorAll('.atm-screen').forEach(s => s.style.display = 'none');

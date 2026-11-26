@@ -65,12 +65,12 @@ function showTestStep() {
     // Пока просто выводим в консоль, потом добавим визуальные подсказки
 }
 
-// Завершение теста
-function finishTest() {
-    isTestingModeActive = false;
-    console.log('Тест завершён!');
-    alert('Тест завершён!');
-}
+// Завершение теста. Похоже, это лишняя функция. 
+// function finishTest() {
+//     isTestingModeActive = false;
+//     console.log('Тест завершён!');
+//     alert('Тест завершён!');
+// }
 
 // Проверка действия пользователя
 function checkTestAction(actionName) {
@@ -179,8 +179,12 @@ document.addEventListener('click', (e) => {
     if (menuBtn) {
         // 1. Если это последний шаг - разрешаем выход без ошибки
         if (step && step.id === 33) {// 33 - последний шаг
-           return;
+            if (typeof checkTestAction === 'function') {
+                checkTestAction('toAppMainMenu'); //Засчитываем шаг
+            } 
+            return;
         }
+  
 
          // 2. Шаги с 27 по 32 - блокируем выход
         if (step && step.id >= 28 && step.id <= 32) {
@@ -296,21 +300,87 @@ document.addEventListener('click', (e) => {
     console.log('✅ Тест: правильный клик по:', buttonText || step.action);
 }, true); // capture = true — перехватываем ДО того, как сработают onclick
 
-function finishTest() {
+// function finishTest() {
+//     isTestingModeActive = false;
+//     const errorCount = testErrors.length;
+//     console.log('Тест завершён. Ошибок:', errorCount);
+
+//     // Формируем сообщение
+//     let message = `Тест завершён!\n\nОшибок: ${errorCount}`;
+//     if (errorCount === 0) {
+//         message += '\n\nОтлично! Ошибок нет!';
+//     } else {
+//         message += '\n\nРекомендуем повторить обучение.';
+//     }
+
+//     alert(message);
+//     // Возвращаемся в меню
+//     document.querySelectorAll('.atm-screen').forEach(s => s.style.display = 'none');
+//     const trainerMenu = document.getElementById('trainerMenuScreen');
+//     if (trainerMenu) trainerMenu.style.display = 'block';
+// }
+
+ // Замена функции выше, на эту. Посмотрим...
+function finishTest() {  
     isTestingModeActive = false;
     const errorCount = testErrors.length;
     console.log('Тест завершён. Ошибок:', errorCount);
 
-    // Формируем сообщение
-    let message = `Тест завершён!\n\nОшибок: ${errorCount}`;
-    if (errorCount === 0) {
-        message += '\n\nОтлично! Ошибок нет!';
-    } else {
-        message += '\n\nРекомендуем повторить обучение.';
-    }
+    const modal = document.getElementById('testResultModal');
+    const icon = document.getElementById('testResultIcon');
+    const title = document.getElementById('testResultTitle');
+    const text = document.getElementById('testResultText');
 
-    alert(message);
-    // Возвращаемся в меню
+    if (modal && icon && title && text) {
+        console.log('finishTest: modal=', modal, 'icon=', icon, 'title=', title, 'text=', text);
+        if (errorCount === 0) {
+            icon.textContent = '🏆';
+            icon.style.fontSize = '60px';
+            title.textContent = 'Отлично!';
+            title.style.color = '#4CAF50';
+            text.innerHTML = `
+                <p style="text-align: center; font-size: 24px; margin-bottom: 15px;">
+                    <strong style="color: #4CAF50;">Ошибок: 0</strong>
+                </p>
+                <p style="text-align: center;">Вы выполнили все действия без ошибок!</p>
+            `;
+        } else {
+            icon.textContent = '⚠️';
+            icon.style.fontSize = '60px';
+            title.textContent = 'Тест завершён';
+            title.style.color = '#f44336';
+            
+            let errorList = '';
+            testErrors.forEach((err, i) => {
+                errorList += `<li style="margin-bottom: 5px;">Шаг ${err.step}: ожидалось "${err.expected}", получено "${err.got}"</li>`;
+            });
+
+            text.innerHTML = `
+                <p style="text-align: center; font-size: 24px; margin-bottom: 15px;">
+                    <strong style="color: #f44336;">Ошибок: ${errorCount}</strong>
+                </p>
+                <p style="margin-bottom: 10px;">Рекомендуем повторить обучение.</p>
+                <p style="font-weight: bold; margin-bottom: 5px;">Список ошибок:</p>
+                <ul style="max-height: 150px; overflow-y: auto; padding-left: 20px; font-size: 14px; color: #555;">
+                    ${errorList}
+                </ul>
+            `;
+        }
+        modal.style.display = 'flex';
+        console.log('Показываем модалку:', modal);
+        modal.style.display = 'flex';
+        console.log('display после:', modal.style.display);
+    } else {
+        // Запасной вариант, если модальное окно не найдено
+        alert(`Тест завершён! Ошибок: ${errorCount}`);
+    }
+}
+
+function closeTestResultModal() {
+    const modal = document.getElementById('testResultModal');
+    if (modal) modal.style.display = 'none';
+
+    // Возвращаемся в меню тренажёра
     document.querySelectorAll('.atm-screen').forEach(s => s.style.display = 'none');
     const trainerMenu = document.getElementById('trainerMenuScreen');
     if (trainerMenu) trainerMenu.style.display = 'block';
@@ -372,4 +442,14 @@ function closeCassetteOrderScreen() {
         cassetteScreen.style.display = 'block';
         if (typeof initInputField === 'function') initInputField(1);
     }
+}
+
+function closeTestResultModal() {
+    const modal = document.getElementById('testResultModal');
+    if (modal) modal.style.display = 'none';
+
+    // Возвращаемся в меню
+    document.querySelectorAll('.atm-screen').forEach(s => s.style.display = 'none');
+    const trainerMenu = document.getElementById('trainerMenuScreen');
+    if (trainerMenu) trainerMenu.style.display = 'block';
 }

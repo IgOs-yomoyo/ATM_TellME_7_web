@@ -3057,3 +3057,53 @@ html.android-app #trainingTooltip .training-tooltip-progress { display: block !i
         bottom: 20px;
     }
 }
+
+/* ===== МОДАЛЬНОЕ ОКНО (общее для техподдержки, заявки, результатов) ===== */
+.support-modal {
+    position: fixed !important;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+}
+
+.support-modal-content {
+    background: #1a2a3d;
+    border: 2px solid #1976D2;
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 500px;
+    width: 90%;
+    text-align: center;
+    color: white;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.support-modal-icon {
+    font-size: 50px;
+    margin-bottom: 15px;
+}
+
+.support-modal-content h2 {
+    color: #4de4d1;
+    margin-bottom: 15px;
+    font-size: 24px;
+}
+
+.support-modal-text {
+    font-size: 16px;
+    line-height: 1.5;
+    margin-bottom: 25px;
+    color: #d0d0d0;
+}
+
+.support-modal-btn {
+    position: static !important;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+    background-color: #1976D2;
+}
