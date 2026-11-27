@@ -25,14 +25,14 @@ function generateReceiptContentForScreen(receiptContentId, isCollectionMode) {
     console.log('generateReceiptContentForScreen вызвана, id:', receiptContentId, 'isCollectionMode:', isCollectionMode);
     const receiptContent = document.getElementById(receiptContentId);
     if (!receiptContent) return;
-    
+
     // Получаем данные дня (если день не открыт, то нули)
     let dayData = openingDayData;
     if (!dayData) {
         dayData = {
             date: new Date().toLocaleDateString('ru-RU'),
             time: new Date().toLocaleTimeString('ru-RU'),
-            cassetteLoads: {1: 0, 2: 0, 3: 0, 4: 0},
+            cassetteLoads: { 1: 0, 2: 0, 3: 0, 4: 0 },
             totalAmount: 0,
             dropped: { 1: 0, 2: 0, 3: 0, 4: 0 }
         };
@@ -51,15 +51,15 @@ function generateReceiptContentForScreen(receiptContentId, isCollectionMode) {
 
 
         //Проверяем, что dayData.cassetteLoads существует
-        const cassetteLoads = dayData.cassetteLoads || {1: 0, 2: 0, 3: 0, 4: 0};
-        const dropped = dayData.dropped || {1: 0, 2: 0, 3: 0, 4: 0}; 
-        
+        const cassetteLoads = dayData.cassetteLoads || { 1: 0, 2: 0, 3: 0, 4: 0 };
+        const dropped = dayData.dropped || { 1: 0, 2: 0, 3: 0, 4: 0 };
+
         //Формируем cassettes из openingDayData
         const cassettes = [
-            {number: 1000, nominal: 100, loaded: cassetteLoads[1] || 0, index: 1},
-            {number: 2000, nominal: 500, loaded: cassetteLoads[2] || 0, index: 2},
-            {number: 3000, nominal: 1000, loaded: cassetteLoads[3] || 0, index: 3},
-            {number: 4000, nominal: 5000, loaded: cassetteLoads[4] || 0, index: 4}
+            { number: 1000, nominal: 100, loaded: cassetteLoads[1] || 0, index: 1 },
+            { number: 2000, nominal: 500, loaded: cassetteLoads[2] || 0, index: 2 },
+            { number: 3000, nominal: 1000, loaded: cassetteLoads[3] || 0, index: 3 },
+            { number: 4000, nominal: 5000, loaded: cassetteLoads[4] || 0, index: 4 }
         ];
 
         transactions = {
@@ -67,14 +67,14 @@ function generateReceiptContentForScreen(receiptContentId, isCollectionMode) {
                 number: c.number,
                 nominal: c.nominal,
                 loadedCount: c.loaded,
-                acceptedCount: 0, 
+                acceptedCount: 0,
                 issuedCount: 0,
                 droppedCount: dropped[c.index] || 0,
                 balanceCount: c.loaded - (dropped[c.index] || 0),
                 status: 0
             })),
             totalAccepted: 0,
-            totalIssued: 0, 
+            totalIssued: 0,
             totalDropped: 0,
             totalRetracted: 0,
             depositAccepted: 0
@@ -87,7 +87,7 @@ function generateReceiptContentForScreen(receiptContentId, isCollectionMode) {
         //День работал - генерируем транзакции
         console.log('Банкомат работал - генерируем транзакции');
         transactions = getCurrentTransactionData(); //getCurrentDayData
-        if(!transactions) {
+        if (!transactions) {
             transactions = generateDayTransactions(dayData); //generateDayTransactions
             if (typeof setCurrentTransactionData === 'function') {
                 setCurrentTransactionData(transactions);
@@ -96,10 +96,10 @@ function generateReceiptContentForScreen(receiptContentId, isCollectionMode) {
     }
 
     // ✅ ПРОВЕРКА: если cassettes нет — создаём пустой массив
-if (!transactions.cassettes) {
-    console.warn('⚠️ transactions.cassettes отсутствует, создаём пустой массив');
-    transactions.cassettes = [];
-}
+    if (!transactions.cassettes) {
+        console.warn('⚠️ transactions.cassettes отсутствует, создаём пустой массив');
+        transactions.cassettes = [];
+    }
 
     // if (!transactions) {
     //     transactions = generateDayTransactions(dayData);
@@ -107,11 +107,11 @@ if (!transactions.cassettes) {
 
     // // Генерируем транзакции (принято/выдано/сброшено) на основе загрузки
     // const transactions = generateDayTransactions(dayData);
-    
+
     const now = new Date();
     const currentDate = now.toLocaleDateString('ru-RU');
     const currentTime = now.toLocaleTimeString('ru-RU');
-    
+
     let receiptHtml = '';
     receiptHtml += '<div style="font-family: monospace; font-size: 12px;">';
     receiptHtml += '<div style="text-align: center;">';
@@ -129,7 +129,7 @@ if (!transactions.cassettes) {
     receiptHtml += `ВРЕМЯ ОТКРЫТИЯ: ${dayData.time} ${dayData.date}<br>`;
     receiptHtml += '--------------------------------<br>';
     receiptHtml += '</div>';
-    
+
     // Таблица
     receiptHtml += '<table style="width: 100%; border-collapse: collapse; text-align: center;">';
     receiptHtml += '<tr style="border: 1px solid #000;">';
@@ -143,7 +143,7 @@ if (!transactions.cassettes) {
     receiptHtml += '<th style="border: 1px solid #000; padding: 4px;">С</th>';
     receiptHtml += '<th style="border: 1px solid #000; padding: 4px;">Остаток</th>';
     receiptHtml += '</tr>';
-    
+
     for (let i = 0; i < transactions.cassettes.length; i++) {
         const c = transactions.cassettes[i];
         receiptHtml += '<tr style="border: 1px solid #000;">';
@@ -158,7 +158,7 @@ if (!transactions.cassettes) {
         receiptHtml += `<td style="border: 1px solid #000; padding: 4px;">${c.balanceCount}</td>`;
         receiptHtml += '</tr>';
     }
-    
+
     // Депозит
     receiptHtml += '<tr style="border: 1px solid #000;">';
     receiptHtml += '<td style="border: 1px solid #000; padding: 4px;">Депозит</td>';
@@ -171,7 +171,7 @@ if (!transactions.cassettes) {
     receiptHtml += '<td style="border: 1px solid #000; padding: 4px;">-</td>';
     receiptHtml += '<td style="border: 1px solid #000; padding: 4px;">-</td>';
     receiptHtml += '<tr>';
-    
+
     // Ретранс
     receiptHtml += '<tr style="border: 1px solid #000;">';
     receiptHtml += '<td style="border: 1px solid #000; padding: 4px;">Ретракт</td>';
@@ -184,12 +184,12 @@ if (!transactions.cassettes) {
     receiptHtml += '<td style="border: 1px solid #000; padding: 4px;">-</td>';
     receiptHtml += '<td style="border: 1px solid #000; padding: 4px;">-</td>';
     receiptHtml += '</tr>';
-    
+
     receiptHtml += '</table>';
-    
+
     // Итоги
     const totalBalance = dayData.totalAmount + transactions.depositAccepted + transactions.totalAccepted - transactions.totalIssued - transactions.totalDropped;
-    
+
     receiptHtml += '<div style="margin-top: 10px;">';
     receiptHtml += '--------------------------------<br>';
     receiptHtml += `<strong>Загружено: ${dayData.totalAmount.toLocaleString()} руб.</strong><br>`;
@@ -203,9 +203,9 @@ if (!transactions.cassettes) {
     receiptHtml += `<strong>ОБЩИЙ БАЛАНС: ${totalBalance.toLocaleString()} руб.</strong><br>`;
     receiptHtml += '--------------------------------<br>';
     receiptHtml += '</div>';
-    
+
     receiptHtml += '</div>';
-    
+
     receiptContent.innerHTML = receiptHtml;
     console.log('Чек успешно сгенерирован');
 }
@@ -247,7 +247,7 @@ function closeBalanceReceipt() {
     if (isCollectionMode) {
         //Если после кнопки Провести инкассацию, то показываем экран Заберите карту
         showTakeCardScreen();
-    }else{
+    } else {
         //После кнопки Получить баланс возвращаемся в Меню инкассации
         const mainScreen = document.getElementById('mainScreen');
         if (mainScreen) mainScreen.style.display = 'block';
@@ -285,12 +285,12 @@ function closeCollectionReceipt() {
     if (collectionCompleteScreen) {
         collectionCompleteScreen.style.display = 'block';
         console.log('Показан экран "Можно проводить инкассацию"');
-    }else{
+    } else {
         console.log('Экран collectionCompleteScreen не найден');
     }
 }
 
- 
+
 //Эта функция для кнопки "Продолжить" - переходим с экрана collectionCompleteScreen на экран outOfService. 
 function continueCollection() {
     // 👇 ПРОВЕРКА ДЛЯ ТЕСТА. Добавлено 09.11
@@ -311,7 +311,7 @@ function continueCollection() {
     if (outOfServiceScreen) {
         outOfServiceScreen.style.display = 'block';
         console.log('outOfServiceScreen показан');
-    }else{
+    } else {
         console.warn('outOfServiceScreen не найден');
     }
 
@@ -329,18 +329,20 @@ function continueCollection() {
     }
 }
 
-    
-function exitCollectionScreen(){
+
+function exitCollectionScreen() {
     // Проверка для теста
     // if (typeof checkTestAction === 'function') {
     //     if (!checkTestAction('exitCollectionScreen')) return;
     // }
-    if (typeof checkTestAction === 'function') {
-        const step = currentTestScenario.steps[currentTestStepIndex];
-        if (step && step.action === 'exitButton') {
-            if (!checkTestAction('exitButton')) return;
-        } else {
-            if (!checkTestAction('exitCollectionScreen')) return;
+    if (typeof isTestingModeActive !== 'undefined' && isTestingModeActive) {
+        if (typeof checkTestAction === 'function') {
+            const step = currentTestScenario.steps[currentTestStepIndex];
+            if (step && step.action === 'exitButton') {
+                if (!checkTestAction('exitButton')) return;
+            } else {
+                if (!checkTestAction('exitCollectionScreen')) return;
+            }
         }
     }
 
@@ -350,7 +352,7 @@ function exitCollectionScreen(){
         console.log('Выход из режима инкассации');
         completeTrainingStep('exitButton');
     }
- 
+
     //Получаем нужные экраны
     const welcomeScreen = document.getElementById('welcomeScreen');
     const outOfServiceScreen = document.getElementById('outOfServiceScreen');
@@ -370,7 +372,7 @@ function exitCollectionScreen(){
     }
 
     //Через 3 секунды показываем экран welcomeScreen
-    setTimeout(function() {
+    setTimeout(function () {
         if (outOfServiceScreen) {
             outOfServiceScreen.style.display = 'none';
         }
@@ -408,7 +410,7 @@ function getBalance() {
     //             errors.push(`Кассета ${i}: ожидалось ${expected}, введено ${actual}`);
     //         }
     //     }
-        
+
     //     if (errors.length > 0) {
     //         // Показываем ошибку (можно через showTestError или модальное окно)
     //         if (typeof showTestError === 'function') {
@@ -446,7 +448,7 @@ function performCollection() {
     // Проверка для теста. Добавлено 09.11
     if (typeof checkTestAction === 'function') {
         if (!checkTestAction('performCollection')) return;
-        }
+    }
     console.log('Функция performCollection вызвана');
 
     isCollectionMode = true; //Чек Инкассация, поэтому true
@@ -499,13 +501,13 @@ function takeCard() {
     if (takeCardScreen) takeCardScreen.style.display = 'none';
 
     const outOfServiceScreen = document.getElementById('outOfServiceScreen');
-    if (outOfServiceScreen) outOfServiceScreen.style.display = 'block'; 
+    if (outOfServiceScreen) outOfServiceScreen.style.display = 'block';
 }
 
 if (window.visualViewport) {
-  window.visualViewport.addEventListener('resize', () => {
-    const keyboardHeight = window.innerHeight - window.visualViewport.height;
-    console.log('Высота видимой области:', window.visualViewport.height);
-    console.log('Высота клавиатуры (если открыта):', keyboardHeight);
-  });
+    window.visualViewport.addEventListener('resize', () => {
+        const keyboardHeight = window.innerHeight - window.visualViewport.height;
+        console.log('Высота видимой области:', window.visualViewport.height);
+        console.log('Высота клавиатуры (если открыта):', keyboardHeight);
+    });
 }

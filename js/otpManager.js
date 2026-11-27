@@ -40,25 +40,9 @@ function startOTPTimer() {
             // updateTimerDisplay();
             startOTPTimer();
         }
-    }, 1000);  
+    }, 1000);
 }
 
-// Обновление отображения таймера
-// function updateTimerDisplay() {
-//     const timerEl = document.getElementById('otpTimer');
-//     if (!timerEl) return;
-
-//     const minutes = Math.floor(otpTimeLeft / 60);
-//     const seconds = otpTimeLeft % 60;
-//     timerEl.textContent = `⏱ ${minutes}:${seconds.toString().padStart(2, '0')}`;
-
-//     timerEl.classList.remove('warning', 'danger');
-//     if (otpTimeLeft < 60) {
-//         timerEl.classList.add('danger');
-//     } else if (otpTimeLeft < 120) {
-//         timerEl.classList.add('warning');
-//     }
-// }
 
 // Обработчик кликов по логотипу
 function handleLogoClick() {
@@ -167,20 +151,26 @@ function showOTPScreen() {
     }
 
     // Генерируем и показываем OTP код
-    // otpCode = generateOTP();
+    // let savedOtp = sessionStorage.getItem('tellme7_otp_code');
+    // if (savedOtp) {
+    //     otpCode = savedOtp;
+    //     console.log('OTP: взят сохранённый код', otpCode);
+    // } else {
+    //     otpCode = generateOTP();
+    //     sessionStorage.setItem('tellme7_otp_code', otpCode);
+    //     console.log('OTP: сгенерирован новый код', otpCode);
+    // }
+
     // const codeDisplay = document.getElementById('otpCodeValue');
     // if (codeDisplay) {
     //     codeDisplay.textContent = otpCode;
     // }
-
-    let savedOtp = sessionStorage.getItem('tellme7_otp_code');
-    if (savedOtp) {
-        otpCode = savedOtp;
-        console.log('OTP: взят сохранённый код', otpCode);
-    } else {
+    // В showOTPScreen()
+    if (!otpCode) {  // 👈 Генерируем только если кода ещё нет
         otpCode = generateOTP();
-        sessionStorage.setItem('tellme7_otp_code', otpCode);
         console.log('OTP: сгенерирован новый код', otpCode);
+    } else {
+        console.log('OTP: используем существующий код', otpCode);
     }
 
     const codeDisplay = document.getElementById('otpCodeValue');
