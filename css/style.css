@@ -72,7 +72,7 @@ html, body {
     width: 100%;
     height: 100%;
     background: white;  /* ← белый фон */
-    overflow: auto;
+    overflow: hidden; /* auto*/
 }
 
 /* Общие стили для кнопок */
@@ -1201,7 +1201,7 @@ input:checked + .slider-vertical {
 
 /* ========== ПОЗИЦИОНИРОВАНИЕ ДЛЯ МЕНЮ ОПЕРАТОРА ========== */
 .supervisor-shutdown {
-    top: 680px;
+    top: 620px;
     left: 5px;
     background-color: #1976D2;
 }
@@ -1269,7 +1269,7 @@ input:checked + .slider-vertical {
 }
 
 .opencloseday-extraoperation {
-    top: 680px;
+    top: 620px;
     right: 5px;
     background-color: #1976D2;
 }
@@ -1324,8 +1324,8 @@ input:checked + .slider-vertical {
 
 .reset-select-btn {
     position: absolute;
-    top: 680px;
-    left: 750px;
+    top: 620px;
+    left: 730px;
     background-color: #1976D2;
     width: 440px;
     min-width: 380px;
@@ -1419,12 +1419,12 @@ input:checked + .slider-vertical {
 
 /* ========== ПОЗИЦИОНИРОВАНИЕ ДЛЯ ЭКРАНА "ОПЕРАЦИОННЫЙ ДЕНЬ РЕСАЙКЛКЛЕРА" ========== */
 .recyclerday-openday {
-    top: 540px;
+    top: 480px;
     left: 5px;
     background-color: #1976D2;
 }
 .recyclerday-closeday {
-    top: 680px;
+    top: 630px;
     left: 5px;
     background-color: #1976D2;
 }
@@ -1485,7 +1485,7 @@ input:checked + .slider-vertical {
 }
 
 .recyclerday-intermediateresult {
-    top: 680px;
+    top: 630px;
     right: 5px;
     background-color: #1976D2;
 }
@@ -1594,7 +1594,7 @@ input:checked + .slider-vertical {
 .atm-button.cancelCloseDay {
     position: absolute;
     bottom: 30px;
-    left: 970px;
+    left: 950px;
     width: 400px;
     height: 120px;
     transform: translateX(-50%);
@@ -1825,7 +1825,7 @@ input:checked + .slider-vertical {
 }
 
 .enter-btn {
-    top: 670px;
+    top: 620px;
     right: 5px;
     width: 450px;
     height: 130px;

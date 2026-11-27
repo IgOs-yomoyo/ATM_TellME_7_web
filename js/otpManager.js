@@ -2,7 +2,7 @@
 
 let otpCode = null;
 let otpTimer = null;
-let otpTimeLeft = 30;
+let otpTimeLeft = 600;
 let logoClickCount = 0;
 let logoClickTimer = null;
 
@@ -15,7 +15,7 @@ function generateOTP() {
 
 // Запуск OTP таймера
 function startOTPTimer() {
-    otpTimeLeft = 30;
+    otpTimeLeft = 600;
     // updateTimerDisplay();
 
     if (otpTimer) clearInterval(otpTimer);
@@ -30,27 +30,28 @@ function startOTPTimer() {
             otpTimer = null;
             //Генерируем новый код
             otpCode = generateOTP();
+            sessionStorage.setItem('tellme7_otp_code', otpCode);
             const codeDisplay = document.getElementById('otpCodeValue');
             if (codeDisplay) {
                 codeDisplay.textContent = otpCode;
                 console.log('🔄 Новый OTP код сгенерирован:', otpCode);
             }
-            otpTimeLeft = 30;
+            otpTimeLeft = 600;
             // updateTimerDisplay();
             startOTPTimer();
         }
-    }, 1000);
+    }, 1000);  
 }
 
 // Обновление отображения таймера
 // function updateTimerDisplay() {
 //     const timerEl = document.getElementById('otpTimer');
 //     if (!timerEl) return;
-    
+
 //     const minutes = Math.floor(otpTimeLeft / 60);
 //     const seconds = otpTimeLeft % 60;
 //     timerEl.textContent = `⏱ ${minutes}:${seconds.toString().padStart(2, '0')}`;
-    
+
 //     timerEl.classList.remove('warning', 'danger');
 //     if (otpTimeLeft < 60) {
 //         timerEl.classList.add('danger');
@@ -62,13 +63,13 @@ function startOTPTimer() {
 // Обработчик кликов по логотипу
 function handleLogoClick() {
     console.log('Логотип нажат, счетчик:', logoClickCount + 1);
-    
+
     logoClickCount++;
     clearTimeout(logoClickTimer);
     logoClickTimer = setTimeout(() => {
         logoClickCount = 0;
     }, 3000);
-    
+
     if (logoClickCount >= 5) {
         // Проверяем действие. Добавлено 09.11
         if (typeof checkTestAction === 'function') {
@@ -94,7 +95,7 @@ function handleLogoClick() {
         });
 
         //Завершаем шаг в режиме обучения
-        if (typeof isTrainingMode !== 'undefined' && isTrainingMode){
+        if (typeof isTrainingMode !== 'undefined' && isTrainingMode) {
             console.log('Шаг 1 завершён');
             completeTrainingStep('logoClick');
         }
@@ -134,7 +135,7 @@ function updateOTPInputMode() {
         input.focus();
     }
 }
-    
+
 
 
 window.addEventListener('resize', updateOTPInputMode);
@@ -147,7 +148,7 @@ function showOTPScreen() {
         clearInterval(otpTimer);
         otpTimer = null;
     }
-    
+
     // Скрываем все экраны
     document.querySelectorAll('.atm-screen').forEach(screen => {
         screen.style.display = 'none';
@@ -157,21 +158,36 @@ function showOTPScreen() {
     //Проверяем welcomeScreen
     const welcomeScreen = document.getElementById('welcomeScreen');
     console.log('welcomeScreen display:', welcomeScreen ? welcomeScreen.style.display : 'null');
-    
+
     // Показываем экран OTP
     const otpScreen = document.getElementById('inputOTPCodeScreen');
     if (otpScreen) {
         otpScreen.style.display = 'flex';
         console.log('OTP экран показан');
     }
-    
+
     // Генерируем и показываем OTP код
-    otpCode = generateOTP();
+    // otpCode = generateOTP();
+    // const codeDisplay = document.getElementById('otpCodeValue');
+    // if (codeDisplay) {
+    //     codeDisplay.textContent = otpCode;
+    // }
+
+    let savedOtp = sessionStorage.getItem('tellme7_otp_code');
+    if (savedOtp) {
+        otpCode = savedOtp;
+        console.log('OTP: взят сохранённый код', otpCode);
+    } else {
+        otpCode = generateOTP();
+        sessionStorage.setItem('tellme7_otp_code', otpCode);
+        console.log('OTP: сгенерирован новый код', otpCode);
+    }
+
     const codeDisplay = document.getElementById('otpCodeValue');
     if (codeDisplay) {
         codeDisplay.textContent = otpCode;
     }
-    
+
     //Очищаем поле ввода и настраиваем под устройство
     const input = document.getElementById('otpInput');
     if (input) {
@@ -193,9 +209,9 @@ function showOTPScreen() {
             //Ландшафт на мобильном - принудительно снимаем фокус
             if (document.activeElement === input) {
                 input.blur();
-                console.log ('OTP: фокус снят, потому что ландшафт');
+                console.log('OTP: фокус снят, потому что ландшафт');
             }
-     }
+        }
     }
     // Запускаем таймер
     startOTPTimer();
@@ -205,24 +221,24 @@ function showOTPScreen() {
 function submitOTP() {
     const input = document.getElementById('otpInput');
     const enteredCode = input.value.trim();
-    
+
     if (!enteredCode) {
         alert('Введите OTP код');
         input.focus();
         return;
     }
-    
+
     if (enteredCode.length !== 6 || !/^\d{6}$/.test(enteredCode)) {
         alert('Введите 6-значный цифровой код');
         input.value = '';
         input.focus();
         return;
     }
-    
+
     if (enteredCode === otpCode) {
         // Проверяем действие. Добавлено 09.11
         if (typeof checkTestAction === 'function') {
-            if (!checkTestAction ('enterOTP')) return;
+            if (!checkTestAction('enterOTP')) return;
         }
         console.log('✅ OTP код верный!');
         // Останавливаем таймер
@@ -234,7 +250,7 @@ function submitOTP() {
         showMainScreen();
 
         //Завершение шага в режиме обучения
-    if (typeof isTrainingMode !== 'undefined' && isTrainingMode){
+        if (typeof isTrainingMode !== 'undefined' && isTrainingMode) {
             console.log('Шаг 2 завершён');
             completeTrainingStep('enterOTP');
         }
@@ -250,17 +266,17 @@ function submitOTP() {
 }
 
 // Обработчик кнопки Enter
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const input = document.getElementById('otpInput');
     if (input) {
-        input.addEventListener('keypress', function(event) {
+        input.addEventListener('keypress', function (event) {
             if (event.key === 'Enter') {
                 event.preventDefault();
                 submitOTP();
             }
         });
         //Ограничиваем ввод только цифрами
-        input.addEventListener('input', function() {
+        input.addEventListener('input', function () {
             this.value = this.value.replace(/\D/g, '').slice(0, 6);
         });
     }
@@ -284,7 +300,7 @@ function initMainMenu() {
 
     //Кнопка ПРОВЕСТИ ИНКАССАЦИЮ неактивна
     const collectBtn = document.getElementById('collectBtn');
-    if (collectBtn)  {
+    if (collectBtn) {
         collectBtn.classList.add('btn-disabled');
         collectBtn.disabled = true;
         console.log('Кнопка Провести инкассацию активна');
@@ -294,11 +310,11 @@ function initMainMenu() {
 // Показ главного экрана (меню инкассации)
 function showMainScreen() {
     console.log('📋 Показ главного экрана');
-    
+
     document.querySelectorAll('.atm-screen').forEach(screen => {
         screen.style.display = 'none';
     });
-    
+
     const mainScreen = document.getElementById('mainScreen');
     if (mainScreen) {
         mainScreen.style.display = 'block';
@@ -341,9 +357,9 @@ window.addEventListener('orientationchange', () => {
         // 👇 Проверяем размеры ЗДЕСЬ, а не в момент события
         const isPortrait = window.innerHeight > window.innerWidth;
         const isMobile = window.innerWidth <= 1024;
-        
+
         console.log('ПОВОРОТ (через 300мс): isMobile:', isMobile, 'isPortrait:', isPortrait);
-        
+
         const otpScreen = document.getElementById('inputOTPCodeScreen');
         if (otpScreen && getComputedStyle(otpScreen).display !== 'none') {
             if (isMobile && !isPortrait) {
