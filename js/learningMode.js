@@ -121,7 +121,7 @@ function backToATMService() {
 
     //Показываем виртуальную клавиатуру
     const keypad = document.getElementById('globalKeypad');
-    if (keypad && !document.documentElement.classList.contains('android-app')) {
+    if (keypad) {
         const isLandscape = window.innerWidth > window.innerHeight;
         const isMobile = window.innerWidth <= 1024;
 
@@ -130,10 +130,24 @@ function backToATMService() {
             console.log('Обычный режим: виртуальная клавиатура включена');
         } else {
             keypad.style.setProperty('display', 'none', 'important');
-            console.log('Обычный режим, десктоп или портрет на мобильном: клавиатура скрыта');
+            console.log('Обычный режим, десктоп или портрет: клавиатура скрыта');
         }
     }
 }
+    // const keypad = document.getElementById('globalKeypad');
+    // if (keypad && !document.documentElement.classList.contains('android-app')) {
+    //     const isLandscape = window.innerWidth > window.innerHeight;
+    //     const isMobile = window.innerWidth <= 1024;
+
+    //     if (isMobile && isLandscape) {
+    //         keypad.style.setProperty('display', 'grid', 'important');
+    //         console.log('Обычный режим: виртуальная клавиатура включена');
+    //     } else {
+    //         keypad.style.setProperty('display', 'none', 'important');
+    //         console.log('Обычный режим, десктоп или портрет на мобильном: клавиатура скрыта');
+    //     }
+    // }
+// }
 
 // ========== РЕЖИМ ОБУЧЕНИЯ
 

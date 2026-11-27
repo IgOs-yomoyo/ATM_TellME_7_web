@@ -17,39 +17,59 @@ function startRandomTest() {
     startTest(scenario);
 }
 
-    // Запуск конкретного теста
-    function startTest(scenario) {
-        currentTestScenario = scenario;
-        currentTestStepIndex = 0;
-        isTestingModeActive = true;
+// Запуск конкретного теста
+function startTest(scenario) {
+    currentTestScenario = scenario;
+    currentTestStepIndex = 0;
+    isTestingModeActive = true;
 
-        console.log('Запуск теста:', scenario.title);
-        console.log('initialState:', scenario.initialState);
+    console.log('Запуск теста:', scenario.title);
+    console.log('initialState:', scenario.initialState);
 
-        // Сохраняем данные заявки
-        if (scenario.initialState.cassetteLoads) {
-            window.testCassetteLoads = scenario.initialState.cassetteLoads;
-            console.log('Данные заявки сохранены:', window.testCassetteLoads);
-        }
-
-        // 1. Скрываем все экраны (и главный экран тренажёра тоже)
-        document.querySelectorAll('.atm-screen').forEach(s => s.style.display = 'none');
-        
-        // 2. Показываем нужный экран из начального состояния
-        const targetScreen = document.getElementById(scenario.initialState.screen);
-        if (targetScreen) {
-            targetScreen.style.display = 'block';
-        }
-
-        // 3. Убеждаемся, что кнопка "Главное меню" видна (на всякий случай)
-        const mainMenuBtn = document.querySelector('.training-main-menu-btn');
-        if (mainMenuBtn) {
-            mainMenuBtn.style.display = 'block';
-        }
-
-        // 4. Показываем первый шаг (просто выводим в консоль для проверки)
-        showTestStep();
+    // Сохраняем данные заявки
+    if (scenario.initialState.cassetteLoads) {
+        window.testCassetteLoads = scenario.initialState.cassetteLoads;
+        console.log('Данные заявки сохранены:', window.testCassetteLoads);
     }
+
+    // 1. Скрываем все экраны (и главный экран тренажёра тоже)
+    document.querySelectorAll('.atm-screen').forEach(s => s.style.display = 'none');
+
+    // 2. Показываем нужный экран из начального состояния
+    const targetScreen = document.getElementById(scenario.initialState.screen);
+    if (targetScreen) {
+        targetScreen.style.display = 'block';
+    }
+
+    // 3. Убеждаемся, что кнопка "Главное меню" видна (на всякий случай)
+    const mainMenuBtn = document.querySelector('.training-main-menu-btn');
+    if (mainMenuBtn) {
+        mainMenuBtn.style.display = 'block';
+    }
+
+    // 4. Показываем первый шаг (просто выводим в консоль для проверки)
+    showTestStep();
+
+    // 👇 Включаем клавиатуру, если ландшафт на мобильном
+    // const keypad = document.getElementById('globalKeypad');
+    // if (keypad) {
+    //     const isMobile = window.innerWidth <= 1024;
+    //     const isPortrait = window.innerHeight > window.innerWidth;
+    //     if (isMobile && !isPortrait) {
+    //         keypad.style.setProperty('display', 'grid', 'important');
+    //         console.log('Тест: клавиатура включена (ландшафт)');
+    //     }
+    // }
+    const keypad = document.getElementById('globalKeypad');
+    if (keypad) {
+        const isMobile = window.innerWidth <= 1024;
+        const isPortrait = window.innerHeight > window.innerWidth;
+        if (isMobile && !isPortrait) {
+            keypad.style.setProperty('display', 'grid', 'important');
+            console.log('Тест: клавиатура включена (ландшафт)');
+        }
+    }
+}
 
 // Показ текущего шага
 function showTestStep() {
@@ -97,10 +117,10 @@ function checkTestAction(actionName) {
 // document.addEventListener('click', (e) => {
 //     // Проверяем, что кликнули именно по кнопке "Главное меню"
 //     const menuBtn = e.target.closest('.training-main-menu-btn');
-    
+
 //     // Если это не она — ничего не делаем
 //     if (!menuBtn) return;
-    
+
 //     // Если тест не активен — даём кнопке сработать как обычно
 //     if (typeof isTestingModeActive === 'undefined' || !isTestingModeActive) return;
 
@@ -109,12 +129,12 @@ function checkTestAction(actionName) {
 //     e.stopPropagation(); // Останавливаем всплытие
 
 //     console.log('Тест прерван пользователем через кнопку "Главное меню"');
-    
+
 //     // Завершаем тест
 //     isTestingModeActive = false;
 //     currentTestScenario = null;
 //     currentTestStepIndex = 0;
-    
+
 //     // Возвращаемся в меню тренажёра (вызываем функцию, которая уже есть в learningMode.js)
 //     if (typeof openTrainingMenu === 'function') {
 //         openTrainingMenu();
@@ -160,7 +180,7 @@ function showTestError(message) {
         notice.style.opacity = '0';
         setTimeout(() => { notice.style.display = 'none'; }, 300);
     }, 3000);
-    
+
     // Сразу показываем (если было скрыто)
     notice.style.display = 'block';
 }
@@ -181,12 +201,12 @@ document.addEventListener('click', (e) => {
         if (step && step.id === 33) {// 33 - последний шаг
             if (typeof checkTestAction === 'function') {
                 checkTestAction('toAppMainMenu'); //Засчитываем шаг
-            } 
+            }
             return;
         }
-  
 
-         // 2. Шаги с 27 по 32 - блокируем выход
+
+        // 2. Шаги с 27 по 32 - блокируем выход
         if (step && step.id >= 28 && step.id <= 32) {
             e.preventDefault();
             e.stopPropagation();
@@ -203,7 +223,7 @@ document.addEventListener('click', (e) => {
             showTestError('Нельзя прервать тест! Действие не выполнено.');
             return;
         }
-        
+
         // 3. Во всех остальных случаях прерываем тест (кнопка работает), показываем ошибку и количество ошибок пользователя
         if (step) {
             testErrors.push({
@@ -225,10 +245,10 @@ document.addEventListener('click', (e) => {
 
     // 2. Ищем кнопку, по которой кликнули
     const button = e.target.closest('button, .atm-button, [onclick], .otp-logo-wrapper, .switch-vertical');
-    
+
     // Если кликнули мимо кнопок (например, по фону) — не вмешиваемся
     if (!button) {
-        return; 
+        return;
     }
 
     // Очищаем текст от лишних пробелов
@@ -265,7 +285,7 @@ document.addEventListener('click', (e) => {
         isCorrectAction = true;
     }
 
-     // 4.4. Специфичное исключение для тумблера (для всех шагов)
+    // 4.4. Специфичное исключение для тумблера (для всех шагов)
     if (e.target.closest('.switch-vertical') || e.target.closest('.mode-toggle-container')) {
         // Если тест ждёт переключения тумблера - засчитываем
         if (step.action === 'switchToSupervisor' || step.action === 'switchToNormal') {
@@ -290,7 +310,7 @@ document.addEventListener('click', (e) => {
         });
 
         console.log('❌ Тест: заблокирован клик по:', buttonText || 'неизвестно', 'Ожидалось:', step.expectedText || step.action);
-        
+
         // Показываем сообщение
         showTestError('Неверное действие! Ожидалось: ' + step.message);
         return;
@@ -320,8 +340,8 @@ document.addEventListener('click', (e) => {
 //     if (trainerMenu) trainerMenu.style.display = 'block';
 // }
 
- // Замена функции выше, на эту. Посмотрим...
-function finishTest() {  
+// Замена функции выше, на эту. Посмотрим...
+function finishTest() {
     isTestingModeActive = false;
     const errorCount = testErrors.length;
     console.log('Тест завершён. Ошибок:', errorCount);
@@ -349,7 +369,7 @@ function finishTest() {
             icon.style.fontSize = '60px';
             title.textContent = 'Тест завершён';
             title.style.color = '#f44336';
-            
+
             let errorList = '';
             testErrors.forEach((err, i) => {
                 errorList += `<li style="margin-bottom: 5px;">Шаг ${err.step}: ожидалось "${err.expected}", получено "${err.got}"</li>`;
@@ -431,7 +451,7 @@ function closeCassetteOrderScreen() {
     const screen = document.getElementById('cassetteOrderScreen');
     if (screen) screen.style.display = 'none';
 
-     // Увеличиваем шаг (завершаем шаг openDay)
+    // Увеличиваем шаг (завершаем шаг openDay)
     if (typeof isTestingModeActive !== 'undefined' && isTestingModeActive) {
         currentTestStepIndex++;
         console.log('Тест: заявка закрыта, переходим к шагу', currentTestStepIndex);
