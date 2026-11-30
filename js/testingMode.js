@@ -243,6 +243,12 @@ document.addEventListener('click', (e) => {
         return; // Не блокируем
     }
 
+    // 1.2 Исключение - кнопки виртуальной клавиатуры
+    const vkbBtn = e.target.closest('.virtual-keypad-global button');
+    if (vkbBtn) {
+        return; //Не блокируем кнопки по клавиатуре
+    }
+
     // 2. Ищем кнопку, по которой кликнули
     const button = e.target.closest('button, .atm-button, [onclick], .otp-logo-wrapper, .switch-vertical');
 
