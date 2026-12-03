@@ -660,3 +660,44 @@ if (window.visualViewport) {
         }
     });
 }
+
+// ===== ПЕРЕСЧЁТ КЛАВИАТУРЫ ПРИ ПОВОРОТЕ ЭКРАНА =====
+window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+        const keypad = document.getElementById('globalKeypad');
+        if (!keypad) return;
+
+        const isMobile = window.innerWidth <= 1024;
+        const isPortrait = window.innerHeight > window.innerWidth;
+
+        // 👇 В РЕЖИМЕ ОБУЧЕНИЯ клавиатурой управляет showTrainingStep — не вмешиваемся!
+        if (typeof isTrainingMode !== 'undefined' && isTrainingMode) {
+            console.log('Поворот: режим обучения, клавиатурой управляет showTrainingStep');
+            return; 
+        }
+
+        // 👇 В ТЕСТЕ и ПРАКТИКЕ — управляем сами
+        if (isMobile && !isPortrait) {
+            keypad.style.setProperty('display', 'grid', 'important');
+            console.log('Поворот: клавиатура включена (ландшафт)');
+        } else {
+            keypad.style.setProperty('display', 'none', 'important');
+            console.log('Поворот: клавиатура скрыта (портрет/десктоп)');
+        }
+    }, 300);
+});
+
+// Снимаем фокус с поля ввода в ландшафте
+document.addEventListener('focusin', (e) => {
+    const isMobile = window.innerWidth <= 1024;
+    const isPortrait = window.innerHeight > window.innerWidth;
+    
+    // Только в ландшафте на мобильном
+    if (isMobile && !isPortrait) {
+        // Если сфокусировалось поле ввода — сразу снимаем фокус
+        if (e.target.matches('input, textarea')) {
+            e.target.blur();
+            console.log('Фокус снят (ландшафт) — системная клавиатура заблокирована');
+        }
+    }
+});

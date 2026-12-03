@@ -2908,7 +2908,10 @@ html.android-app #trainingTooltip .training-tooltip-progress { display: block !i
 }
 
 @media screen and (max-width: 1024px) and (orientation: landscape) {
-    #otpInput, #loginInput, #passwordInput {
+    #otpInput, 
+    #loginInput, 
+    #passwordInput,
+    #LoadInput_1, #LoadInput_2, #LoadInput_3, #LoadInput_4 {
         pointer-events: none !important;
         caret-color: transparent !important;
     }
@@ -3073,4 +3076,45 @@ html.android-app #trainingTooltip .training-tooltip-progress { display: block !i
     max-width: 300px;
     margin: 0 auto;
     background-color: #1976D2;
+}
+
+
+/* ===== АДАПТАЦИЯ МОДАЛЬНЫХ ОКОН ДЛЯ МОБИЛЬНЫХ ===== */
+@media screen and (max-width: 1024px) {
+    .support-modal-content {
+        padding: 20px 15px !important;      /* Меньше отступы */
+        max-width: 90% !important;          /* Не на весь экран */
+        width: auto !important;             /* По содержимому */
+        border-radius: 15px !important;     /* Чуть меньше скругление */
+    }
+
+    .support-modal-icon {
+        font-size: 40px !important;         /* Меньше иконка */
+        margin-bottom: 10px !important;
+    }
+
+    .support-modal-content h2 {
+        font-size: 20px !important;         /* Меньше заголовок */
+        margin-bottom: 10px !important;
+    }
+
+    .support-modal-text {
+        font-size: 14px !important;         /* Меньше текст */
+        margin-bottom: 15px !important;
+        line-height: 1.4 !important;
+    }
+
+    .support-modal-btn {
+        max-width: 100% !important;         /* Кнопка на всю ширину окна */
+        height: 50px !important;            /* Меньше высота */
+        font-size: 16px !important;         /* Меньше шрифт */
+        padding: 10px !important;
+    }
+
+    /* Если в модалке есть список ошибок */
+    .support-modal-text ul {
+        max-height: 120px !important;       /* Ограничиваем высоту списка */
+        font-size: 12px !important;
+        padding-left: 15px !important;
+    }
 }

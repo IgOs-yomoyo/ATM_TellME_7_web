@@ -249,6 +249,17 @@ document.addEventListener('click', (e) => {
         return; //Не блокируем кнопки по клавиатуре
     }
 
+    // 1.3 Исключение для кнопок 4 5 6
+    const diaBtn = e.target.closest('#diagnosticButtons button') || 
+                                     (e.target.matches('.virtual-keypad-global button') && ['4', '5', '6'].includes(e.target.textContent.trim()));
+    if (diaBtn) {
+        return; // Не блокируем клик по 4 5 6
+    }
+
+    // 1.4 Исключение для кнопки Ввод на экране ввода OTP в конце теста
+    const otpSubmitBtn = e.target.closest('.otp-submit-btn');
+    if (otpSubmitBtn && step.action === 'enterOTP') return;
+
     // 2. Ищем кнопку, по которой кликнули
     const button = e.target.closest('button, .atm-button, [onclick], .otp-logo-wrapper, .switch-vertical');
 
