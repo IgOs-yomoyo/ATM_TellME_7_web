@@ -46,68 +46,111 @@ function resetAuth() {
 }
 
 // Отмена авторизации – зависит от положения переключателя
+// Переписываем функцию cancelAuth()
 function cancelAuth() {
+    // Скрываем экран авторизации
+    const authScreen = document.getElementById('authScreen');
+    if (authScreen) authScreen.style.display = 'none';
+
+    // Показываем экран с предупреждением
+    const keySwitchScreen = document.getElementById('keySwitchScreen');
+    if (keySwitchScreen) keySwitchScreen.style.display = 'block';
+}
+
+// Функция для кнопки Продолжить
+function continueToNormal() {
+    // Проверяем положение переключателя
     const checkbox = document.getElementById('modeCheckbox');
     const isSupervisorMode = checkbox && checkbox.checked;
 
     if (isSupervisorMode) {
-        alert('Переведите ключ оператора в рабочее положение');
-        return; // не закрываем authScreen
+        // Если тумблер в supervisor - показываем предупреждение и не идём дальше
+        alert('Переведите ключ оператора в рабочее положение.');
+        return;
     }
 
-    const authScreen = document.getElementById('authScreen');
-    if (authScreen) authScreen.style.display = 'none';
-    window.pendingModeSwitch = null;
-    // showClientScreen();
+    // Тумблер в normal - переходим дальше
+    // Скрываем экран предупреждения
+    const keySwitchScreen = document.getElementById('keySwitchScreen');
+    if (keySwitchScreen) keySwitchScreen.style.display = 'none';
 
-    //Показываем outOfServiceScreen
-    const outOfServiceScreen = document.getElementById('outOfServiceScreen');
-    const welcomeScreen = document.getElementById('welcomeScreen');
+    // Показываем экран Банкомат не обслуживает
+    const outOfService = document.getElementById('outOfServiceScreen');
+    if (outOfServiceScreen) outOfServiceScreen.style.display = 'block';
+    
+    // Через 5 секунд показываем welcomeScreen
+    setTimeout(() => {
+        const outOfService = document.getElementById('outOfServiceScreen');
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        if (outOfService) outOfService.style.display = 'none';
+        if (welcomeScreen) {
+            welcomeScreen.style.display = 'block';
+            if (typeof startCarousel === 'function') startCarousel();
+        }
+    }, 5000);
+}
+// function cancelAuth() {
+//     const checkbox = document.getElementById('modeCheckbox');
+//     const isSupervisorMode = checkbox && checkbox.checked;
 
-    if (outOfServiceScreen) {
-        outOfServiceScreen.style.display = 'block';
-    }
-    if (welcomeScreen) {
-        welcomeScreen.style.display = 'none';
-    }
+//     if (isSupervisorMode) {
+//         alert('Переведите ключ оператора в рабочее положение');
+//         return; // не закрываем authScreen
+//     }
 
-    // Очищаем предыдущий таймер
-    if (window.outOfServiceScreenTimer) {
-        clearTimeout(window.outOfServiceScreenTimer);
-        window.outOfServiceScreenTimer = null;
-    }
+//     const authScreen = document.getElementById('authScreen');
+//     if (authScreen) authScreen.style.display = 'none';
+//     window.pendingModeSwitch = null;
+//     // showClientScreen();
+
+//     //Показываем outOfServiceScreen
+//     const outOfServiceScreen = document.getElementById('outOfServiceScreen');
+//     const welcomeScreen = document.getElementById('welcomeScreen');
+
+//     if (outOfServiceScreen) {
+//         outOfServiceScreen.style.display = 'block';
+//     }
+//     if (welcomeScreen) {
+//         welcomeScreen.style.display = 'none';
+//     }
+
+//     // Очищаем предыдущий таймер
+//     if (window.outOfServiceScreenTimer) {
+//         clearTimeout(window.outOfServiceScreenTimer);
+//         window.outOfServiceScreenTimer = null;
+//     }
 
     // Запускае новый таймер на 5 секунд
     // if (window.outOfServiceScreenTimer) {
     //     clearTimeout(window.outOfServiceScreenTimer);
     // }
 
-    window.outOfServiceScreenTimer = setTimeout(() => {
-        // Проверяем положение переключателя
-        if (getCurrentMode() === 'supervisor') {
-            console.log('Таймер: переключатель в supervisor, welcomeScreen не показываем');
-            window.outOfServiceScreenTimer = null;
-            return;
-        }
-        // Проверяем, что день открыт и что режим не изменился
-        const isDayOpen = (typeof isDayOpened === 'function') ? isDayOpened() : false;
+//     window.outOfServiceScreenTimer = setTimeout(() => {
+//         // Проверяем положение переключателя
+//         if (getCurrentMode() === 'supervisor') {
+//             console.log('Таймер: переключатель в supervisor, welcomeScreen не показываем');
+//             window.outOfServiceScreenTimer = null;
+//             return;
+//         }
+//         // Проверяем, что день открыт и что режим не изменился
+//         const isDayOpen = (typeof isDayOpened === 'function') ? isDayOpened() : false;
 
-        if (isDayOpen) {
-            const outOfServiceScreen = document.getElementById('outOfServiceScreen');
-            const welcomeScreen = document.getElementById('welcomeScreen');
+//         if (isDayOpen) {
+//             const outOfServiceScreen = document.getElementById('outOfServiceScreen');
+//             const welcomeScreen = document.getElementById('welcomeScreen');
 
-            if (welcomeScreen) {
-                welcomeScreen.style.display = 'block';
-            }
-            if (outOfServiceScreen) {
-                outOfServiceScreen.style.display = 'none';
-            }
+//             if (welcomeScreen) {
+//                 welcomeScreen.style.display = 'block';
+//             }
+//             if (outOfServiceScreen) {
+//                 outOfServiceScreen.style.display = 'none';
+//             }
 
-            if (typeof startCarousel === 'function') startCarousel();
-        }
-        window.outOfServiceScreenTimer = null;
-    }, 5000);
-}
+//             if (typeof startCarousel === 'function') startCarousel();
+//         }
+//         window.outOfServiceScreenTimer = null;
+//     }, 5000);
+// }
 
 //Настройка обработчиков ввода. Вызывается при открытии экрана авторизации
 function setupAuthInput() {
