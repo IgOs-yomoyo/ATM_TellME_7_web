@@ -183,11 +183,36 @@ function openrecyclerday() {
         return;
     }
 
-    // Сначала запускаем тестирование модуля рециркуляции
+    // 1. Сначала запускаем тестирование модуля рециркуляции
     showTestingScreen(8000, function() {
-        replenishfirstcassette();
-    })
-//    replenishfirstcassette(); 
+        // 1. ТЕСТ: показываем заявку
+        if (typeof isTestingModeActive !== 'undefined' && isTestingModeActive) {
+            if (typeof showCassetteOrderScreen === 'function') {
+                showCassetteOrderScreen();
+                return;
+            }
+        }
+
+        // 2. ПРАКТИКА: показываем заявку
+        if (typeof isTrainingMode === 'undefined' || isTrainingMode) {
+            if (typeof showCassetteOrderScreen === 'function') {
+                showCassetteOrderScreen();
+                return;
+            }
+        }
+
+        // // 3. ОБУЧЕНИЕ: заявку покажет showTrainingStep (шаг 23)
+        // Поэтому просто показываем кассету 1 (но для обучения это не сработает,
+        // потому что showTrainingStep переключит экран)
+        if (typeof isTrainingMode === 'undefined' || !isTrainingMode) {
+            console.log('Обучение: заявку показывает showTrainingStep, не трогаем');
+            return;
+            // replenishfirstcassette();
+        }
+
+        // 4. Если ничего не подошло - показываем кассету 1 (на всякий случай)
+        replenishfi
+    });
 
    //Обновляем подсветку после показа экрана
    if (typeof isTrainingMode !== 'undefined' && isTrainingMode) {

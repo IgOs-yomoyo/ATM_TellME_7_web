@@ -427,6 +427,15 @@ function closeTestResultModal() {
 function showCassetteOrderScreen() {
     console.log('showCassetteOrderScreen вызвана');
     console.log('window.testCassetteLoads =', window.testCassetteLoads);
+    console.log('typeof getRandomCassetteLoads =', typeof getRandomCassetteLoads);
+
+    if (!window.testCassetteLoads && typeof getRandomCassetteLoads === 'function') {
+        window.testCassetteLoads = getRandomCassetteLoads();
+        console.log('Заявка сгенерирована:', window.testCassetteLoads);
+    }
+    
+    console.log('window.testCassetteLoads =', window.testCassetteLoads);
+
     // Заполняем дату
     const dateEl = document.getElementById('orderDate');
     if (dateEl) dateEl.textContent = new Date().toLocaleDateString('ru-RU');
@@ -468,18 +477,39 @@ function closeCassetteOrderScreen() {
     const screen = document.getElementById('cassetteOrderScreen');
     if (screen) screen.style.display = 'none';
 
-    // Увеличиваем шаг (завершаем шаг openDay)
+    // 1. ТЕСТ: Увеличиваем шаг и показываем кассету 1
     if (typeof isTestingModeActive !== 'undefined' && isTestingModeActive) {
         currentTestStepIndex++;
         console.log('Тест: заявка закрыта, переходим к шагу', currentTestStepIndex);
+        const cassetteScreen = document.getElementById('replenishcassette_1');
+        if (cassetteScreen) {
+            cassetteScreen.style.display = 'block';
+            if (typeof initInputField === 'function') initInputField(1);
+        }
+        return;
     }
-    // Переходим к первому экрану
+    // 2. ОБУЧЕНИЕ: завершите шаг (showTrainingStep сам покажет кассету)
+    if (typeof isTrainingMode !== 'undefined' && isTrainingMode) {
+        if (typeof completeTrainingStep === 'function') {
+            completeTrainingStep('viewCassetteOrder');
+        }
+        return;
+    }
+
+    // 3. ПРАКТИКА: просто показываем кассету 1
     const cassetteScreen = document.getElementById('replenishcassette_1');
     if (cassetteScreen) {
         cassetteScreen.style.display = 'block';
         if (typeof initInputField === 'function') initInputField(1);
     }
 }
+//     // Переходим к первому экрану
+//     const cassetteScreen = document.getElementById('replenishcassette_1');
+//     if (cassetteScreen) {
+//         cassetteScreen.style.display = 'block';
+//         if (typeof initInputField === 'function') initInputField(1);
+//     }
+// }
 
 function closeTestResultModal() {
     const modal = document.getElementById('testResultModal');

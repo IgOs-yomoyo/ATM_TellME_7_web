@@ -276,6 +276,15 @@ function initTrainingSteps() {
         },  
         {
             id: 23,
+            instruction: 'Ознакомьтесь с заявкой на загрузку кассет. Запомните количество банкнот для каждой кассеты.',
+            shortInstruction: 'Изучите заявку',
+            targetSelector: null,
+            action: 'viewCassetteOrder',
+            targetScreen: 'cassetteOrderScreen',
+            autoAdvance: false // Ждём нажатия кнопки "Продолжить"
+        },
+        {
+            id: 24,
             instruction: 'Введите количество банкнот, загруженных в кассету №1 (номинал 100 рублей) и нажмите кнопку ВВОД',
             shortInstruction: 'Введите количество банкнот в кассете 1',
             targetSelector: '#LoadInput_1, .enter-btn', 
@@ -284,7 +293,7 @@ function initTrainingSteps() {
             needsKeyboard: true
         },
         {
-            id: 24,
+            id: 25,
             instruction: 'Введите количество банкнот, загруженных в кассету №2 (номинал 500 рублей) и нажмите кнопку ВВОД',
             shortInstruction: 'Введите количество банкнот в кассете 2',
             targetSelector: '#LoadInput_2, .enter-btn',
@@ -293,7 +302,7 @@ function initTrainingSteps() {
             needsKeyboard: true
         },
         {
-            id: 25,
+            id: 26,
             instruction: 'Введите количество банкнот, загруженных в кассету №3 (номинал 1000 рублей) и нажмите кнопку ВВОД',
             shortInstruction: 'Введите количество банкнот в кассете 3',
             targetSelector: '#LoadInput_3, .enter-btn',
@@ -302,7 +311,7 @@ function initTrainingSteps() {
             needsKeyboard: true
         },
         {
-            id: 26,
+            id: 27,
             instruction: 'Введите количество банкнот, загруженных в кассету №4 (номинал 5000 рублей) и нажмите кнопку ВВОД',
             shortInstruction: 'Введите количество банкнот в кассете 4',
             targetSelector: '#LoadInput_4, .enter-btn',
@@ -312,7 +321,7 @@ function initTrainingSteps() {
         }, 
         {
             
-            id: 27,
+            id: 28,
             instruction: 'После ввода количества банкнот в кассетах снова запустится тест модуля рециркуляции',
             shortInstruction: 'Модуль тестируется',
             targetSelector: 'null',
@@ -321,7 +330,7 @@ function initTrainingSteps() {
             autoAdvance: true
         },
         {
-            id: 28,
+            id: 29,
             instruction: 'Банкомат протестирует модуль рециркуляции банкнот и вернётся в меню "Операционный день ресайклера"',
             shortInstruction: 'Возврат в меню',
             targetSelector: 'null',
@@ -330,7 +339,7 @@ function initTrainingSteps() {
             autoAdvance: true
         },
         {
-            id: 29, 
+            id: 30, 
             instruction: `Теперь нужно перевести банкомат в режим обслуживания клиентов. 
             Для этого откройте верхний кабинет банкомата и переведите переключатель режимов в положение normal.
             Затем, на экране, нажмите кнопку "В режим обслуживания клиентов".`,
@@ -340,7 +349,7 @@ function initTrainingSteps() {
             targetScreen: 'recyclerday'
         },
         {
-            id: 30,
+            id: 31,
             instruction: 'Банкомат ещё раз протестирует модуль рециркуляции и перейдёт в режим обслуживания клиентов',
             shortInstruction: 'Модуль тестируется',
             targetSelector: 'null',
@@ -349,7 +358,7 @@ function initTrainingSteps() {
             autoAdvance: true
         },
         {
-            id: 31, 
+            id: 32, 
             instruction: `После того, как банкомат вышел в режим обслуживания клиентов, нам ещё раз нужно авторизоваться на процессинге. Для этого 5 раз нажмите на 
             логотип OZON в левом верхнем углу.`,
             shortInstruction: '5 раз на логотип OZON',
@@ -358,7 +367,7 @@ function initTrainingSteps() {
             targetScreen: 'welcomeScreen'
         },
         {
-            id: 32,
+            id: 33,
             instruction: `Введите шестизначный код инкассатора из заявки в МАИС`,
             shortInstruction: 'Код инкассатора',
             targetSelector: '.otp-input, .otp-submit-btn',
@@ -367,7 +376,7 @@ function initTrainingSteps() {
             needsKeyboard: true
         },
         {
-            id: 33,
+            id: 34,
             instruction: `На экране "МЕНЮ ИНКАССАЦИИ" нажмите кнопку "ПОЛУЧИТЬ БАЛАНС"`, 
             shortInstruction: 'ПОЛУЧИТЬ БАЛАНС',
             targetSelector: '[onclick="getBalance()"]',
@@ -375,7 +384,7 @@ function initTrainingSteps() {
             targetScreen: 'mainScreen'
         },
         {
-            id: 34,
+            id: 35,
             instruction: `На экране вы увидите виртуальный чек "Баланс банкомата". Необходимо внимательно проверить номиналы банкнот в кассетах, количество банкнот,
             загруженное в каждую из кассет и общую сумму, загруженную в устройство и сравнить с данными в заявке в МАИС. 
             Если данные на экране и в заявке сходятся, нажмите кнопку "ВЫХОД".`,
@@ -385,7 +394,7 @@ function initTrainingSteps() {
             targetScreen: 'balanceReceiptScreen'
         },
         {
-            id: 35,
+            id: 36,
             instruction: `После того, как банкомат перешёл в режим обслуживания клиентов, нужно проверить состояние его устройств. 
             Для этого нажмите последовательно клавиши 4 - 5 - 6. Пиктограммы на экране показывают состояние отдельных модулей банкомата.
              Убедитесь, что все иконки на экране с зелёными галочками. В первую очередь нас интересует состояние диспенсера, модуля приёма, картридера и системы NDC.`,
@@ -396,7 +405,7 @@ function initTrainingSteps() {
             needsKeyboard: true
         },
         {
-            id: 36,
+            id: 37,
             instruction: `На этом обслуживание банкомата банка Озон завершено. Для продолжения нажмите кнопку "В ГЛАВНОЕ МЕНЮ".`,
             shortInstruction: 'Обслуживание завершено. В ГЛАВНОЕ МЕНЮ',
             targetSelector: '.training-main-menu-btn',
@@ -511,14 +520,6 @@ function showTrainingStep(index) {
             console.log(hideForPortrait ? 'На этом шаге клавиатура скрыта, используем системную.' : 'Клавиатура скрыта.');
         }
 
-        // if (needsKeypad && !hideForPortrait) {
-        //     keypad.style.setProperty('display', 'grid', 'important');
-        //     console.log('Клавиатура показана');
-        // } else {
-        //     keypad.style.setProperty('display', 'none', 'important');
-        //     console.log(hideForPortrait ? 'На этом шаге клавиатура скрыта, используем системную.' : 'Клавиатура скрыта.');
-        // }
-
         if (typeof updateDiagnosticButtonsVisibility === 'function') {
         setTimeout(updateDiagnosticButtonsVisibility, 50);
     }
@@ -553,6 +554,12 @@ function showTrainingStep(index) {
             console.log('Экран уже показан, пропускаем переключение:', step.targetScreen);
         } else {
             console.warn('Нет targetScreen в шаге!');
+        }
+    }
+
+    if (step.action === 'viewCassetteOrder') {
+        if (typeof showCassetteOrderScreen === 'function') {
+            showCassetteOrderScreen();
         }
     }
 
