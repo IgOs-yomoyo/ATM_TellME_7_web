@@ -356,7 +356,7 @@ function initTrainingSteps() {
             id: 23,
             instruction: 'Ознакомьтесь с заявкой на загрузку кассет. Запомните количество банкнот для каждой кассеты.',
             shortInstruction: 'Изучите заявку',
-            targetSelector: null,
+            targetSelector: '.order-continue-btn',
             action: 'viewCassetteOrder',
             targetScreen: 'cassetteOrderScreen',
             autoAdvance: false // Ждём нажатия кнопки "Продолжить"

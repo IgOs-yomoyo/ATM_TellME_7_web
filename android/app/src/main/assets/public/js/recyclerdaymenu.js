@@ -205,8 +205,8 @@ function openrecyclerday() {
         // И не вызываем replenishfirstcassette(), иначе она закроет экран заявки.
         if (typeof isTrainingMode !== 'undefined' && isTrainingMode) {
             console.log('Обучение: шестерёнки завершены, переходим к заявке');
-            console.log('Обучение: заявку показывает showTrainingStep, не трогаем');
-            completeTrainingStep('autoAdvance'); // Завершаем шаг 22 (автоматически)
+            //console.log('Обучение: заявку показывает showTrainingStep, не трогаем');
+            //completeTrainingStep('autoAdvance'); // Завершаем шаг 22 (автоматически)
             return;
         }
 

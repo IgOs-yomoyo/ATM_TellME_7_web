@@ -201,18 +201,34 @@ function openrecyclerday() {
         return;
     }
 
-    // Сначала запускаем тестирование модуля
+    // Сначала запускаем тестирование модуля рециркуляции
     showTestingScreen(8000, function() {
-        console.log('После шестерёнок. isTestingModeActive =', isTestingModeActive);
-        console.log('typeof showCassetteOrderScreen =', typeof showCassetteOrderScreen);
-        // 👇 ПОСЛЕ ШЕСТЕРЕНОК: Если тест активен — показываем заявку
+        // 1. ТЕСТ
         if (typeof isTestingModeActive !== 'undefined' && isTestingModeActive) {
             if (typeof showCassetteOrderScreen === 'function') {
                 showCassetteOrderScreen();
-                return; // Ждём, когда пользователь закроет экран заявки
+                return;
             }
         }
-        // Если тест не активен — сразу показываем кассету 1
+
+        // 2. ПРАКТИКА (не обучение)
+        if (typeof isTrainingMode === 'undefined' || !isTrainingMode) {
+            if (typeof showCassetteOrderScreen === 'function') {
+                showCassetteOrderScreen();
+                return;
+            }
+        }
+
+        // 3. ОБУЧЕНИЕ — ничего не делаем! showTrainingStep уже показал заявку (шаг 23).
+        // И не вызываем replenishfirstcassette(), иначе она закроет экран заявки.
+        if (typeof isTrainingMode !== 'undefined' && isTrainingMode) {
+            console.log('Обучение: шестерёнки завершены, переходим к заявке');
+            //console.log('Обучение: заявку показывает showTrainingStep, не трогаем');
+            //completeTrainingStep('autoAdvance'); // Завершаем шаг 22 (автоматически)
+            return;
+        }
+
+        // 4. Если ничего не подошло — показываем кассету 1 (на всякий случай)
         replenishfirstcassette();
     });
 }
