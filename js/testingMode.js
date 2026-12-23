@@ -12,8 +12,14 @@ function startRandomTest() {
         return;
     }
 
-    // Берём первый сценарий (пока один)
-    const scenario = testingScenarios[0];
+    // Последовательный запуск (для тестирования)
+    if (typeof window.testScenarioIndex === 'undefined') {
+        window.testScenarioIndex = 0;
+    }
+    const scenario = testingScenarios[window.testScenarioIndex % testingScenarios.length];
+    window.testScenarioIndex++;
+
+    console.log('Запуск сценария:', scenario.id, '('+ scenario.title +')');
     startTest(scenario);
 }
 
@@ -68,6 +74,27 @@ function startTest(scenario) {
             keypad.style.setProperty('display', 'grid', 'important');
             console.log('Тест: клавиатура включена (ландшафт)');
         }
+    }
+
+    // 👇 Установка статусов иконок для сценария "Пустой банкомат"
+    if (scenario.id === 'empty_atm') {
+        setDiagnosticIcons({
+            ndc: 'oos',
+            dispenser: 'repair',
+            deposit: 'repair',
+            // остальные — ok (по умолчанию)
+        });
+    } else {
+        // Для normal_cycle — все OK
+        setDiagnosticIcons({});
+    }
+
+    if (scenario.id === 'empty_atm') {
+        const callBtn = document.getElementById('callSupportBtn');
+        if (callBtn) callBtn.style.display = 'flex';
+    } else {
+        const callBtn = document.getElementById('callSupportBtn');
+        if (callBtn) callBtn.style.display = 'none';
     }
 }
 
@@ -250,8 +277,8 @@ document.addEventListener('click', (e) => {
     }
 
     // 1.3 Исключение для кнопок 4 5 6
-    const diaBtn = e.target.closest('#diagnosticButtons button') || 
-                                     (e.target.matches('.virtual-keypad-global button') && ['4', '5', '6'].includes(e.target.textContent.trim()));
+    const diaBtn = e.target.closest('#diagnosticButtons button') ||
+        (e.target.matches('.virtual-keypad-global button') && ['4', '5', '6'].includes(e.target.textContent.trim()));
     if (diaBtn) {
         return; // Не блокируем клик по 4 5 6
     }
@@ -425,7 +452,6 @@ function closeTestResultModal() {
 
 // Логика работы экрана демонстрации заявки
 function showCassetteOrderScreen() {
-    console.log('showCassetteOrderScreen вызвана');
     console.log('window.testCassetteLoads =', window.testCassetteLoads);
     console.log('typeof getRandomCassetteLoads =', typeof getRandomCassetteLoads);
 
@@ -433,7 +459,7 @@ function showCassetteOrderScreen() {
         window.testCassetteLoads = getRandomCassetteLoads();
         console.log('Заявка сгенерирована:', window.testCassetteLoads);
     }
-    
+
     console.log('window.testCassetteLoads =', window.testCassetteLoads);
 
     // Заполняем дату
@@ -519,4 +545,56 @@ function closeTestResultModal() {
     document.querySelectorAll('.atm-screen').forEach(s => s.style.display = 'none');
     const trainerMenu = document.getElementById('trainerMenuScreen');
     if (trainerMenu) trainerMenu.style.display = 'block';
+}
+
+// Установка статусов иконок диагностики (для тестового режима)
+function setDiagnosticIcons(statuses) {
+    // statuses — объект: { ndc: 'oos', dispenser: 'repair', deposit: 'repair', ... }
+    const iconMap = {
+        ok: 'images/diagnostic/deviceworkingOK.png',
+        oos: 'images/diagnostic/deviceOutOfService.png',
+        repair: 'images/diagnostic/deviceErrorRepair.png',
+        hardware: 'images/diagnostic/deviceErrorHardware.png',
+        warning: 'images/diagnostic/deviceWarningBell.png'
+    };
+
+    const ids = {
+        reader: 'diagReader',
+        dispenser: 'diagDispenser',
+        deposit: 'diagDeposit',
+        ndc: 'diagNdc',
+        license: 'diagLicense',
+        monitoring: 'diagMonitoring',
+        doors: 'diagDoors'
+    };
+
+    for (const [key, id] of Object.entries(ids)) {
+        const el = document.getElementById(id);
+        if (el && statuses[key]) {
+            el.src = iconMap[statuses[key]] || iconMap.ok;
+        }
+    }
+}
+
+//Функция - звонок в техподдержку
+function callSupport() {
+    showSupportModal('Банкомат переведён в режим обслуживания. Ваш код: 100, пароль: 111111.');
+}
+
+function closeSupportModal() {
+    const modal = document.getElementById('supportModal');
+    if (modal) modal.style.display = 'none';
+
+    // 👇 Если тест активен — засчитываем звонок и переходим к welcomeScreen
+    if (typeof isTestingModeActive !== 'undefined' && isTestingModeActive) {
+        // Переходим к welcomeScreen
+        document.querySelectorAll('.atm-screen').forEach(s => s.style.display = 'none');
+        const welcome = document.getElementById('welcomeScreen');
+        if (welcome) welcome.style.display = 'block';
+        
+        // Увеличиваем шаг (следующий — logoClick)
+        if (typeof checkTestAction === 'function') {
+            checkTestAction('callSupport');
+        }
+    }
 }

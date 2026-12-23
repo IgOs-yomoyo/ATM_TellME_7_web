@@ -3173,3 +3173,28 @@ html.android-app #trainingTooltip .training-tooltip-progress { display: block !i
         right: 20px !important;
     }
 }
+
+/* Трубка */
+.call-support-btn {
+    position: absolute;
+    bottom: 40px;
+    right: 40px;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: #1976D2;
+    color: white;
+    font-size: 48px;
+    border: 3px solid white;
+    cursor: pointer;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    transition: 0.2s;
+}
+.call-support-btn:hover {
+    transform: scale(1.1);
+    background: #1565C0;
+}

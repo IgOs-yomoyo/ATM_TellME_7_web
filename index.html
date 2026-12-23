@@ -60,37 +60,46 @@
                     <div class="service-icon">🔧</div>
                     <div class="service-message">БАНКОМАТ ВРЕМЕННО НЕ ОБСЛУЖИВАЕТ</div>
                 </div>
+                <button id="callSupportBtn" class="call-support-btn" onclick="callSupport()"
+                    style="display: none;">📞</button>
             </div>
             <!-- ЭКРАН ДИАГНОСТИКИ 4-5-6 -->
             <div id="diagnosticScreen" class="atm-screen" style="display: none;">
                 <div class="screen-title">СОСТОЯНИЕ УСТРОЙСТВ</div>
                 <div class="diagnostic-grid">
                     <div class="diagnostic-item">
-                        <img src="images/diagnostic/deviceworkingOK.png" alt="РИДЕР" class="diagnostic-icon">
+                        <img src="images/diagnostic/deviceworkingOK.png" alt="РИДЕР" class="diagnostic-icon"
+                            id="diagReader">
                         <span class="diagnostic-name">РИДЕР</span>
                     </div>
                     <div class="diagnostic-item">
-                        <img src="images/diagnostic/deviceworkingOK.png" alt="ДИСПЕНСЕР" class="diagnostic-icon">
+                        <img src="images/diagnostic/deviceworkingOK.png" alt="ДИСПЕНСЕР" class="diagnostic-icon"
+                            id="diagDispenser">
                         <span class="diagnostic-name">ДИСПЕНСЕР</span>
                     </div>
                     <div class="diagnostic-item">
-                        <img src="images/diagnostic/deviceworkingOK.png" alt="МОДУЛЬ ПРИЁМА" class="diagnostic-icon">
+                        <img src="images/diagnostic/deviceworkingOK.png" alt="МОДУЛЬ ПРИЁМА" class="diagnostic-icon"
+                            id="diagDeposit">
                         <span class="diagnostic-name">МОДУЛЬ ПРИЁМА</span>
                     </div>
                     <div class="diagnostic-item">
-                        <img src="images/diagnostic/deviceworkingOK.png" alt="СИСТЕМА NDC" class="diagnostic-icon">
+                        <img src="images/diagnostic/deviceworkingOK.png" alt="СИСТЕМА NDC" class="diagnostic-icon"
+                            id="diagNdc">
                         <span class="diagnostic-name">СИСТЕМА NDC</span>
                     </div>
                     <div class="diagnostic-item">
-                        <img src="images/diagnostic/deviceworkingOK.png" alt="ЛИЦЕНЗИЯ" class="diagnostic-icon">
+                        <img src="images/diagnostic/deviceworkingOK.png" alt="ЛИЦЕНЗИЯ" class="diagnostic-icon"
+                            id="diagLicense">
                         <span class="diagnostic-name">ЛИЦЕНЗИЯ</span>
                     </div>
                     <div class="diagnostic-item">
-                        <img src="images/diagnostic/deviceworkingOK.png" alt="МОНИТОРИНГ" class="diagnostic-icon">
+                        <img src="images/diagnostic/deviceworkingOK.png" alt="МОНИТОРИНГ" class="diagnostic-icon"
+                            id="diagMonitoring">
                         <span class="diagnostic-name">МОНИТОРИНГ</span>
                     </div>
                     <div class="diagnostic-item">
-                        <img src="images/diagnostic/deviceworkingOK.png" alt="ДВЕРИ" class="diagnostic-icon">
+                        <img src="images/diagnostic/deviceworkingOK.png" alt="ДВЕРИ" class="diagnostic-icon"
+                            id="diagDors">
                         <span class="diagnostic-name">ДВЕРИ</span>
                     </div>
                 </div>
@@ -151,10 +160,10 @@
                     submitAuth() -->
             </div>
             <!-- Экран Выход из режима авторизации в TellME_7 -->
-             <div id="keySwitchScreen" class="atm-screen" style="display: none;">
+            <div id="keySwitchScreen" class="atm-screen" style="display: none;">
                 <div class="screen-title">ПЕРЕВЕДИТЕ КЛЮЧ ОПЕРАТОРА В РАБОЧЕЕ ПОЛОЖЕНИЕ</div>
                 <button class="atm-button continue-btn" onclick="continueToNormal()">ПРОДОЛЖИТЬ</button>
-             </div>
+            </div>
             <!-- Главный экран -->
             <div id="mainScreen" class="atm-screen" style="display: none;">
                 <div class="screen-title">МЕНЮ ИНКАССАЦИИ</div>
@@ -636,6 +645,15 @@
             <button class="atm-button support-modal-btn" onclick="closeTestResultModal()" style="margin-top: 20px;">
                 ЗАКРЫТЬ И В МЕНЮ
             </button>
+        </div>
+    </div>
+
+    <div id="supportModal" class="support-modal" style="display: none;">
+        <div class="support-modal-content">
+            <div class="support-modal-icon">📞</div>
+            <h2>Звонок в техподдержку</h2>
+            <div id="supportModalText" class="support-modal-text"></div>
+            <button class="atm-button support-modal-btn" onclick="closeSupportModal()">Понятно, продолжить</button>
         </div>
     </div>
 
