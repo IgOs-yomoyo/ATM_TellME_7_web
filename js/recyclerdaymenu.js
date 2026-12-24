@@ -64,6 +64,10 @@ function showCloseRecyclerDayAgainScreen() {
 // Функция Закрыть день повторно
 function confirmCloseDayAgain() {
     console.log('Подтверждение повторного закрытия');
+
+    if (typeof checkTestAction === 'function') {
+        if (!checkTestAction('confirmCloseDayAgain')) return;
+    }
     
     const closeRecyclerDayAgain = document.getElementById('closeRecyclerDayAgain');
     if (closeRecyclerDayAgain) closeRecyclerDayAgain.style.display = 'none';
@@ -113,11 +117,14 @@ function closeDayConfirmScreen() {
 function confirmCloseDay() {
     console.log('Подтверждение закрытия опер дня');
 
-    // Проверка для режима тестирования
     if (typeof checkTestAction === 'function') {
-        if (!checkTestAction('confirmCloseDay')) return;
+        const step = currentTestScenario?.steps?.[currentTestStepIndex];
+        // Если ожидается confirmCloseDayAgain - пропускаем проверку confirmCloseDay
+        if (!(step && step.action === 'confirmCloseDayAgain')) {
+            if (!checkTestAction('confirmCloseDay')) return;
+        }
     }
-    
+   
     const closeDayConfirmScreen = document.getElementById('closeDayConfirmScreen');
     // const closeReceiptScreen = document.getElementById('closeReceiptScreen');
     const recyclerday = document.getElementById('recyclerday');

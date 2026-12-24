@@ -13,24 +13,39 @@ function startRandomTest() {
     }
 
     // Последовательный запуск (для тестирования)
-    if (typeof window.testScenarioIndex === 'undefined') {
-        window.testScenarioIndex = 0;
-    }
-    const scenario = testingScenarios[window.testScenarioIndex % testingScenarios.length];
-    window.testScenarioIndex++;
+    // if (typeof window.testScenarioIndex === 'undefined') {
+    //     window.testScenarioIndex = 0;
+    // }
+    // const scenario = testingScenarios[window.testScenarioIndex % testingScenarios.length];
+    // window.testScenarioIndex++;
 
+    //Временно запускаем только один сценарий - пустой банкомат - это для тестирования. 
+    const scenario = testingScenarios.find(s => s.id === 'empty_atm') || testingScenarios[0];
     console.log('Запуск сценария:', scenario.id, '('+ scenario.title +')');
     startTest(scenario);
 }
 
 // Запуск конкретного теста
 function startTest(scenario) {
+    // Сброс иконок с ошибками
+    testErrors = [];
+
     currentTestScenario = scenario;
     currentTestStepIndex = 0;
     isTestingModeActive = true;
 
     console.log('Запуск теста:', scenario.title);
     console.log('initialState:', scenario.initialState);
+
+    // Применяем начальное состояние для сценария
+    if (typeof applyTestInitialState === 'function') {
+        applyTestInitialState(scenario.initialState);
+    }
+
+    // Сбрасываем состояние диагностики в нормальное состояние
+    if (typeof setDiagnosticIcons === 'function') {
+        setDiagnosticIcons({});
+    }
 
     // Сохраняем данные заявки
     if (scenario.initialState.cassetteLoads) {
@@ -78,6 +93,17 @@ function startTest(scenario) {
 
     // 👇 Установка статусов иконок для сценария "Пустой банкомат"
     if (scenario.id === 'empty_atm') {
+        // Сбрасываем данные
+        if (typeof setOpeningDayData === 'function') {
+            setOpeningDayData(null);
+        }
+        if (typeof cassetteLoads !== 'undefined') {
+            cassetteLoads = { 1: null, 2: null, 3: null, 4: null};
+        }
+        if (typeof resetCurrentTransactionData === 'function') {
+            resetCurrentTransactionData();
+        }
+
         setDiagnosticIcons({
             ndc: 'oos',
             dispenser: 'repair',
@@ -286,6 +312,12 @@ document.addEventListener('click', (e) => {
     // 1.4 Исключение для кнопки Ввод на экране ввода OTP в конце теста
     const otpSubmitBtn = e.target.closest('.otp-submit-btn');
     if (otpSubmitBtn && step.action === 'enterOTP') return;
+
+    // 1.5 Исключение для кнопки "Продолжить" в модальном окне вызова техподдержки
+    const supportBtn = e.target.closest('.support-modal-btn');
+    if (supportBtn) {
+        return; // Не блокируем
+    }
 
     // 2. Ищем кнопку, по которой кликнули
     const button = e.target.closest('button, .atm-button, [onclick], .otp-logo-wrapper, .switch-vertical');
@@ -576,9 +608,52 @@ function setDiagnosticIcons(statuses) {
     }
 }
 
+
+// Функция установки начальных параметров сценария теста "Банкомат пустой"
+function applyTestInitialState(initialState) {
+    console.log('Применяем начальное состояние:', initialState);
+
+    //1. Устанавливаем статус опер дня
+    if (typeof setDayOpened === 'function') {
+        setDayOpened(initialState.isOperationalDayOpen);
+    }
+
+    //2. Сбрасываем данные открытия дня (если день закрыт)
+    if (!initialState.isOperationalDayOpen) {
+        if (typeof setOpeniningDayData === 'function') {
+            setOpeniningDayData(null);
+        }
+    }
+
+    //3. Показываем нужный экран
+    document.querySelectorAll('.atm-screen').forEach(s => s.style.display = 'none');
+    const targetScreen = document.getElementById(initialState.screen);
+    if (targetScreen) {
+        targetScreen.style.display = 'block';
+    }
+
+    //4. Скрываем виртуальную клавиатуру (Непонятно, зачем мы её скрываем, но потом разберёмся.)
+    const keypad = document.getElementById('globalKeypad');
+    if (keypad) keypad.style.display = 'none';
+
+    //5. Прячем подсказки
+    const tooltip = document.getElementById('trainingTooltip');
+    if (tooltip) tooltip.style.display = 'none';
+}
+
+
 //Функция - звонок в техподдержку
 function callSupport() {
     showSupportModal('Банкомат переведён в режим обслуживания. Ваш код: 100, пароль: 111111.');
+}
+
+function showSupportModal (text) {
+    const modal = document.getElementById('supportModal');
+    const textEl = document.getElementById('supportModalText');
+    if (modal && textEl) {
+        textEl.textContent = text;
+        modal.style.display = 'flex';
+    }
 }
 
 function closeSupportModal() {
@@ -598,3 +673,4 @@ function closeSupportModal() {
         }
     }
 }
+

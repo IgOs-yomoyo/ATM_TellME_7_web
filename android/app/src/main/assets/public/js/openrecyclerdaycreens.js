@@ -487,6 +487,14 @@
     function initDefaultDayData() {
         console.log('Инициализация данных о загрузке по умолчанию');
 
+        // Проверка - если активен тест empy_atm, то в кассетах должно быть пусто
+        if (typeof isTestingModeActive !== 'undefined' && isTestingModeActive) {
+            if (typeof currentTestScenario !== 'undefined' && currentTestScenario && currentTestScenario.id === 'empty_atm') {
+                console.log('initDefaultDayData: тест empty_atm - кассеты должны быть пустыми');
+                return;
+            }
+        }
+
         //Заполняем кассеты, если они пустые
         if (!cassetteLoads || Object.values(cassetteLoads).every(v => v === null)) {
             cassetteLoads = {1: 100, 2: 100, 3: 100, 4: 100};
