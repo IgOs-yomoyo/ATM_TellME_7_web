@@ -21,7 +21,7 @@ function startRandomTest() {
 
     //Временно запускаем только один сценарий - пустой банкомат - это для тестирования. 
     const scenario = testingScenarios.find(s => s.id === 'empty_atm') || testingScenarios[0];
-    console.log('Запуск сценария:', scenario.id, '('+ scenario.title +')');
+    console.log('Запуск сценария:', scenario.id, '(' + scenario.title + ')');
     startTest(scenario);
 }
 
@@ -46,6 +46,10 @@ function startTest(scenario) {
     if (typeof setDiagnosticIcons === 'function') {
         setDiagnosticIcons({});
     }
+    if (scenario.id === 'empty_atm') {
+        setDiagnosticIcons({ ndc: 'oos', dispenser: 'repair', deposit: 'repair'});
+    }
+    
 
     // Сохраняем данные заявки
     if (scenario.initialState.cassetteLoads) {
@@ -98,7 +102,7 @@ function startTest(scenario) {
             setOpeningDayData(null);
         }
         if (typeof cassetteLoads !== 'undefined') {
-            cassetteLoads = { 1: null, 2: null, 3: null, 4: null};
+            cassetteLoads = { 1: null, 2: null, 3: null, 4: null };
         }
         if (typeof resetCurrentTransactionData === 'function') {
             resetCurrentTransactionData();
@@ -154,6 +158,12 @@ function checkTestAction(actionName) {
 
     if (step.action === actionName) {
         console.log('✅ Тест: действие совпало:', actionName);
+
+        // Засчитываем шаг и сбрасываем иконки
+        if (actionName === 'diagnosticComplete' && typeof setDiagnosticIcons === 'function') {
+            setDiagnosticIcons({});
+        }
+
         currentTestStepIndex++;
         showTestStep(); // Переходим к следующему шагу
         return true; // Действие разрешено
@@ -247,20 +257,50 @@ document.addEventListener('click', (e) => {
     const step = currentTestScenario.steps[currentTestStepIndex];
     if (!step) return; // Если шагов больше нет
 
-    // 1. Исключение: кнопка "Главное меню" всегда работает
+    // Исключение: кнопка "Главное меню" всегда работает
     const menuBtn = e.target.closest('.training-main-menu-btn');
     if (menuBtn) {
-        // 1. Если это последний шаг - разрешаем выход без ошибки
-        if (step && step.id === 33) {// 33 - последний шаг
+        const steps = currentTestScenario.steps;
+        const isLastStep = currentTestStepIndex === steps.length - 1;
+
+        // 1. Последний шаг - засчитываем "toAppMainMenu" и завершаем тест
+        if (isLastStep) {
             if (typeof checkTestAction === 'function') {
-                checkTestAction('toAppMainMenu'); //Засчитываем шаг
+                checkTestAction('toAppMainMenu');
             }
             return;
         }
+        // if (menuBtn) {
+        // 1. Если это последний шаг - разрешаем выход без ошибки
+        // if (step && step.id === 33) {// 33 - последний шаг
+        //     if (typeof checkTestAction === 'function') {
+        //         checkTestAction('toAppMainMenu'); //Засчитываем шаг
+        //     }
+        //     return;
+        // } 
 
 
-        // 2. Шаги с 27 по 32 - блокируем выход
-        if (step && step.id >= 28 && step.id <= 32) {
+        // // 2. Шаги с 27 по 32 - блокируем выход
+        // if (step && step.id >= 28 && step.id <= 32) {
+        //     e.preventDefault();
+        //     e.stopPropagation();
+        //     e.stopImmediatePropagation();
+
+        //     testErrors.push({
+        //         step: step.id,
+        //         expected: step.expectedText || step.action,
+        //         got: 'Попытка выхода в главное меню (заблокировано)'
+        //     });
+        //     console.log('Тест: выход заблокирован (шаги 28 - 32). Ошибкок:', testErrors.length);
+        //     // console.log('Тест прерван через кнопку "Главное меню". Ошибка:', testErrors.length);
+        //     // Показываем сообщение, но не блокируем
+        //     showTestError('Нельзя прервать тест! Действие не выполнено.');
+        //     return;
+        // }
+
+        // До финиша далеко - блокируем выход
+        const stepsLeft = steps.length - 1 - currentTestStepIndex;
+        if (stepsLeft > 5) {
             e.preventDefault();
             e.stopPropagation();
             e.stopImmediatePropagation();
@@ -268,39 +308,37 @@ document.addEventListener('click', (e) => {
             testErrors.push({
                 step: step.id,
                 expected: step.expectedText || step.action,
-                got: 'Попытка выхода в главное меню (заблокировано)'
+                got: 'Попытка входа в главное меню - заблокировано'
             });
-            console.log('Тест: выход заблокирован (шаги 28 - 32). Ошибкок:', testErrors.length);
-            // console.log('Тест прерван через кнопку "Главное меню". Ошибка:', testErrors.length);
-            // Показываем сообщение, но не блокируем
             showTestError('Нельзя прервать тест! Действие не выполнено.');
             return;
         }
 
-        // 3. Во всех остальных случаях прерываем тест (кнопка работает), показываем ошибку и количество ошибок пользователя
+        //Финал близко, но не последний шаг - тест прерван
         if (step) {
             testErrors.push({
                 step: step.id,
                 expected: step.expectedText || step.action,
-                got: 'Выход в главное меню (тест прерван)'
+                got: 'Выход в главное меню. Тест прерван'
             });
-            console.log('Тест прерван через кнопку "Главное меню". Ошибка:', testErrors.length);
             showTestError('Тест прерван. Действие не выполнено.');
         }
         return;
     }
 
+
+    //     // 3. Во всех остальных случаях прерываем тест (кнопка работает), показываем ошибку и количество ошибок пользователя 
     // 1.1 Исключение: кнопка Приступить к загрузке на экране с заявкой
     const orderBtn = e.target.closest('.order-continue-btn');
     if (orderBtn) {
         return; // Не блокируем
     }
 
-    // 1.2 Исключение - кнопки виртуальной клавиатуры
-    const vkbBtn = e.target.closest('.virtual-keypad-global button');
-    if (vkbBtn) {
-        return; //Не блокируем кнопки по клавиатуре
-    }
+    // // 1.2 Исключение - кнопки виртуальной клавиатуры
+    // const vkbBtn = e.target.closest('.virtual-keypad-global button');
+    // if (vkbBtn) {
+    //     return; //Не блокируем кнопки по клавиатуре
+    // }
 
     // 1.3 Исключение для кнопок 4 5 6
     const diaBtn = e.target.closest('#diagnosticButtons button') ||
@@ -419,6 +457,16 @@ document.addEventListener('click', (e) => {
 // Замена функции выше, на эту. Посмотрим...
 function finishTest() {
     isTestingModeActive = false;
+
+    // Сброс иконок
+    if (typeof setDiagnosticIcons === 'function') {
+        setDiagnosticIcons({});
+    }
+
+    //Скрывать кнопку техподдержки, если она была в empty_atm
+    const callBtn = document.getElementById('callSupportBtn');
+    if (callBtn) callBtn.style.display = 'none';
+
     const errorCount = testErrors.length;
     console.log('Тест завершён. Ошибок:', errorCount);
 
@@ -475,6 +523,11 @@ function finishTest() {
 function closeTestResultModal() {
     const modal = document.getElementById('testResultModal');
     if (modal) modal.style.display = 'none';
+
+    // 👇 На всякий случай сбрасываем иконки (если finishTest не отработал)
+    if (typeof setDiagnosticIcons === 'function') {
+        setDiagnosticIcons({});
+    }
 
     // Возвращаемся в меню тренажёра
     document.querySelectorAll('.atm-screen').forEach(s => s.style.display = 'none');
@@ -569,45 +622,6 @@ function closeCassetteOrderScreen() {
 //     }
 // }
 
-function closeTestResultModal() {
-    const modal = document.getElementById('testResultModal');
-    if (modal) modal.style.display = 'none';
-
-    // Возвращаемся в меню
-    document.querySelectorAll('.atm-screen').forEach(s => s.style.display = 'none');
-    const trainerMenu = document.getElementById('trainerMenuScreen');
-    if (trainerMenu) trainerMenu.style.display = 'block';
-}
-
-// Установка статусов иконок диагностики (для тестового режима)
-function setDiagnosticIcons(statuses) {
-    // statuses — объект: { ndc: 'oos', dispenser: 'repair', deposit: 'repair', ... }
-    const iconMap = {
-        ok: 'images/diagnostic/deviceworkingOK.png',
-        oos: 'images/diagnostic/deviceOutOfService.png',
-        repair: 'images/diagnostic/deviceErrorRepair.png',
-        hardware: 'images/diagnostic/deviceErrorHardware.png',
-        warning: 'images/diagnostic/deviceWarningBell.png'
-    };
-
-    const ids = {
-        reader: 'diagReader',
-        dispenser: 'diagDispenser',
-        deposit: 'diagDeposit',
-        ndc: 'diagNdc',
-        license: 'diagLicense',
-        monitoring: 'diagMonitoring',
-        doors: 'diagDoors'
-    };
-
-    for (const [key, id] of Object.entries(ids)) {
-        const el = document.getElementById(id);
-        if (el && statuses[key]) {
-            el.src = iconMap[statuses[key]] || iconMap.ok;
-        }
-    }
-}
-
 
 // Функция установки начальных параметров сценария теста "Банкомат пустой"
 function applyTestInitialState(initialState) {
@@ -647,7 +661,7 @@ function callSupport() {
     showSupportModal('Банкомат переведён в режим обслуживания. Ваш код: 100, пароль: 111111.');
 }
 
-function showSupportModal (text) {
+function showSupportModal(text) {
     const modal = document.getElementById('supportModal');
     const textEl = document.getElementById('supportModalText');
     if (modal && textEl) {
@@ -666,7 +680,7 @@ function closeSupportModal() {
         document.querySelectorAll('.atm-screen').forEach(s => s.style.display = 'none');
         const welcome = document.getElementById('welcomeScreen');
         if (welcome) welcome.style.display = 'block';
-        
+
         // Увеличиваем шаг (следующий — logoClick)
         if (typeof checkTestAction === 'function') {
             checkTestAction('callSupport');
@@ -674,3 +688,30 @@ function closeSupportModal() {
     }
 }
 
+// Установка статусов иконок диагностики (для тестового режима)
+function setDiagnosticIcons(statuses) {
+    const iconMap = {
+        ok: 'images/diagnostic/deviceworkingOK.png',
+        oos: 'images/diagnostic/deviceOutOfService.png',
+        repair: 'images/diagnostic/deviceErrorRepair.png',
+        hardware: 'images/diagnostic/deviceErrorHardware.png',
+        warning: 'images/diagnostic/deviceWarningBell.png'
+    };
+
+    const ids = {
+        reader: 'diagReader',
+        dispenser: 'diagDispenser',
+        deposit: 'diagDeposit',
+        ndc: 'diagNdc',
+        license: 'diagLicense',
+        monitoring: 'diagMonitoring',
+        doors: 'diagDors'
+    };
+
+    for (const [key, id] of Object.entries(ids)) {
+        const el = document.getElementById(id);
+        if (el) {
+            el.src = iconMap[statuses[key]] || iconMap.ok;
+        }
+    }
+}
